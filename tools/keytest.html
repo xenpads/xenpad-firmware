@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>XenPad — keyboard interface test</title>
+<style>
+  body { font: 14px/1.5 ui-monospace, Menlo, monospace; background:#111; color:#ddd;
+         margin:0; padding:24px; }
+  h1 { font-size:16px; color:#fff; margin:0 0 4px; }
+  p  { color:#888; margin:0 0 16px; }
+  #stat { display:flex; gap:24px; margin-bottom:16px; }
+  #stat div { background:#1c1c1c; padding:10px 14px; border-radius:6px; }
+  b { color:#4ade80; font-size:20px; }
+  #log { background:#000; border-radius:6px; padding:12px; height:60vh; overflow:auto; }
+  .down { color:#4ade80; } .up { color:#60a5fa; } .rep { color:#f59e0b; }
+  .warn { background:#7f1d1d; color:#fff; padding:10px 14px; border-radius:6px;
+          margin-bottom:16px; display:none; }
+  #todo { list-style:none; padding:0; margin:0 0 16px; }
+  #todo li { background:#1c1c1c; margin-bottom:6px; padding:10px 14px;
+             border-radius:6px; border-left:3px solid #444; color:#888; }
+  #todo li.hit { border-left-color:#4ade80; color:#fff; }
+  #todo li.hit .mark { color:#4ade80; }
+  .mark { display:inline-block; width:1.4em; }
+  #done { display:none; background:#14532d; color:#fff; padding:12px 14px;
+          border-radius:6px; margin-bottom:16px; font-weight:bold; }
+</style>
+<h1>XenPad — keyboard interface test</h1>
+<p>Click anywhere on this page once, then press the button on the board.</p>
+<div class="warn" id="warn">Auto-repeat arrived: the firmware is not sending the key release report.</div>
+<div id="done">All three gestures passed — each with a matching UP and no auto-repeats.</div>
+<ul id="todo">
+  <li id="t-F13"><span class="mark">·</span> single click → <b style="font-size:14px">F13</b></li>
+  <li id="t-F16"><span class="mark">·</span> double click, quickly → <b style="font-size:14px">F16</b></li>
+  <li id="t-F17"><span class="mark">·</span> hold longer than 0.6 s → <b style="font-size:14px">F17</b></li>
+</ul>
+<div id="stat">
+  <div>down: <b id="c-down">0</b></div>
+  <div>up: <b id="c-up">0</b></div>
+  <div>auto-repeats: <b id="c-rep">0</b></div>
+</div>
+<div id="log"></div>
+<script>
+  const log = document.getElementById('log');
+  const c = { down: 0, up: 0, rep: 0 };
+  let t0 = null;
+
+  function add(cls, text) {
+    const now = performance.now();
+    if (t0 === null) t0 = now;
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = `+${String(Math.round(now - t0)).padStart(6)} ms  ${text}`;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function bump(k) { c[k]++; document.getElementById('c-' + k).textContent = c[k]; }
+
+  const seen = new Set();
+  function tick(code) {
+    const li = document.getElementById('t-' + code);
+    if (!li || seen.has(code)) return;
+    seen.add(code);
+    li.classList.add('hit');
+    li.querySelector('.mark').textContent = '✓';
+    if (seen.size === 3 && c.rep === 0) {
+      document.getElementById('done').style.display = 'block';
+    }
+  }
+
+  addEventListener('keydown', e => {
+    e.preventDefault();
+    if (e.repeat) { bump('rep'); document.getElementById('warn').style.display = 'block'; }
+    else { bump('down'); tick(e.code); }
+    add(e.repeat ? 'rep' : 'down',
+        `${e.repeat ? 'REPEAT ' : 'DOWN   '} code=${e.code}  key=${e.key}  keyCode=${e.keyCode}`);
+  });
+
+  addEventListener('keyup', e => {
+    e.preventDefault();
+    bump('up');
+    add('up', `UP     code=${e.code}  key=${e.key}  keyCode=${e.keyCode}`);
+  });
+</script>

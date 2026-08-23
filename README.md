@@ -1,0 +1,172 @@
+# XENPAD firmware
+
+Firmware for XENPAD — a physical button for your desk that works in both
+directions. A press does something on your computer; something happening on your
+computer lights the button up.
+
+Board is a Waveshare RP2040-Zero, a mechanical switch and a WS2812 that is
+already on it. Built with the Pico SDK and TinyUSB.
+
+The desktop app that drives it is a separate, closed-source product. This
+firmware works without it — see below.
+
+---
+
+## Two USB interfaces, and why
+
+```
+XENPAD One  (one USB device)
+├── Interface 0 · HID Keyboard      sends real keystrokes
+└── Interface 1 · HID Vendor 0xFF00 private channel, 64-byte reports
+```
+
+The vendor interface is not a keyboard, so macOS does not put it behind Input
+Monitoring — the same split Logitech uses for HID++. That is the whole reason
+the device is not read as a plain keyboard.
+
+The keyboard interface is not a fallback anyone should be ashamed of: it is how
+the interesting feature works. A gesture assigned a shortcut is sent **by the
+device**, as a genuine keystroke. macOS never asks for Accessibility permission,
+it works in password fields and in games that reject synthetic input, and it
+keeps working on a computer where nothing is installed — the shortcut lives in
+this device's own flash.
+
+Routing is per gesture: a click can go out as a hardware shortcut while a hold
+is handed to the app over the vendor channel.
+
+## Gestures
+
+Click, double click and hold, from a single switch on `GP26`.
+
+```c
+#define DEBOUNCE_MS     20
+#define DOUBLE_GAP_MS  250
+#define HOLD_MS        600
+```
+
+Hold fires the moment the threshold is crossed, without waiting for release —
+so it suits the actions you would regret triggering by accident. A single click
+is therefore reported 250 ms late: that is the price of telling it apart from a
+double click.
+
+The state machine has no dependency on the SDK and is covered by tests that run
+on the host.
+
+## The LED
+
+One WS2812 on `GP16`, driven over PIO, mixed from four layers by priority:
+
+1. `IDENTIFY` — white blink, drowns out everything, for telling several buttons apart
+2. gesture flash — 120 ms, visible **over** an alert, so a press is always acknowledged
+3. host state — colour, pattern, `level`, `priority`, `ttl`
+4. resting colour — dim blue by default, meaning "the device is alive"
+
+Brightness never exceeds 30 % even at `level = 255`: a button on a desk should
+not glare. Transitions are interpolated over 300 ms and `breathe` follows a sine
+table, because a sawtooth looks cheap. A gesture clears the alert layer — the
+natural "seen it" gesture — and reports the press to the host.
+
+The mixer, like the gesture machine, builds without the SDK and is tested on the
+host.
+
+## Wiring
+
+| Part | Where |
+|---|---|
+| Switch | between `GP26` and `GND`, either way round |
+| LED | WS2812 on `GP16`, already on the board |
+
+Two wires, no resistors — the pull-up is internal, a press reads as logic zero.
+
+## Building
+
+```bash
+brew install cmake picotool
+brew install --cask gcc-arm-embedded
+export PICO_SDK_PATH=$HOME/pico/pico-sdk
+
+mkdir -p build && cd build
+cmake -DPICO_BOARD=waveshare_rp2040_zero .. && make -j8
+```
+
+## Flashing without the BOOT button
+
+`CMD_REBOOT_BOOTSEL` puts the device into its bootloader over USB. This matters
+once the board is inside a closed case, where the button is unreachable.
+
+```bash
+cd tools && make
+./xencmd 1f && sleep 3 && picotool load -x ../build/xenpad_one.uf2
+```
+
+Settings survive a reflash: they live in the last flash sector, which the image
+does not touch.
+
+## Tests
+
+Three modules are deliberately free of any SDK dependency so they can be tested
+without hardware. Two of the gesture tests exist because of defects found on a
+real board.
+
+```bash
+cd test
+cc -I../src -o test_gesture  test_gesture.c  ../src/gesture.c  && ./test_gesture
+cc -I../src -o test_led      test_led.c      ../src/led.c      && ./test_led
+cc -I../src -o test_settings test_settings.c ../src/settings.c && ./test_settings
+```
+
+## Tools
+
+`tools/` holds small host-side probes used to verify the firmware without the
+app — macOS only, no dependencies beyond the system frameworks.
+
+| | |
+|---|---|
+| `xenprobe` | opens the vendor channel, decodes `RPT_INFO` |
+| `xenlisten` | prints gestures in real time |
+| `xencmd` | sends an arbitrary command in hex |
+| `demo.py` | walks every LED mode |
+| `keytest.html` | checks the keyboard interface in a browser |
+
+`xenprobe.c` doubles as a reference for anyone writing their own host software:
+same device filter, same 64-byte report handling.
+
+## Protocol
+
+`src/protocol.h` is the single source of truth: command codes, report layouts
+and field offsets. It is written to be transcribed into another language byte
+for byte.
+
+Reports are always 64 bytes, unused bytes zero. An unknown command is ignored
+silently — no reply, no reset.
+
+## Notes for anyone reading the code
+
+**F14 and F15 are unusable on macOS.** The system reserves them for screen
+brightness and never delivers them to applications. The default layout is
+therefore F13/F16/F17, and it took remapping a gesture to a plain letter to
+prove it.
+
+**The keyboard release report is not optional.** An early version sent the key
+down and never released it: one click produced 748 auto-repeats and locked up
+the machine's keyboard until the board was unplugged. In a text field the defect
+is invisible, because F-keys print nothing.
+
+**The double-click window is measured to the second press, not its release.**
+Measuring to the release let the duration of the click eat into the window, and
+a double click at a normal pace was read as two singles.
+
+**Flash endurance shaped the design.** 100 000 erase cycles per sector, so the
+keymap is written only on an explicit commit, never on every change, and the
+write is verified by reading it back.
+
+## USB identifiers
+
+VID `0x1209` belongs to [pid.codes](https://pid.codes), the free sub-licence for
+open source projects. PID `0x4001` is a placeholder and must be replaced with an
+allocated one before any device is sold.
+
+## Licence
+
+MIT, except `ws2812.pio`, which is BSD-3-Clause from Raspberry Pi's
+pico-examples and keeps its original header. See [LICENSE](LICENSE).

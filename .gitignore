@@ -1,0 +1,13 @@
+build/
+*.uf2
+*.elf
+*.bin
+*.hex
+.DS_Store
+
+# Binaries of the host tests and probes — each builds with a single command.
+test/test_*
+!test/test_*.c
+tools/xenprobe
+tools/xenlisten
+tools/xencmd
