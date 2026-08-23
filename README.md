@@ -168,5 +168,7 @@ allocated one before any device is sold.
 
 ## Licence
 
-MIT, except `ws2812.pio`, which is BSD-3-Clause from Raspberry Pi's
-pico-examples and keeps its original header. See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
+
+One file is not ours: `ws2812.pio` comes from Raspberry Pi's pico-examples under
+BSD-3-Clause and keeps its original header. See [NOTICE](NOTICE).

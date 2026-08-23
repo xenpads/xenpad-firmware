@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party components
-
-ws2812.pio
-    Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
-    SPDX-License-Identifier: BSD-3-Clause
-    Taken from pico-examples; the original copyright header is kept in the file.

@@ -1,0 +1,9 @@
+XENPAD firmware
+Copyright (c) 2026 ESSOTEC
+
+This product includes software developed by third parties.
+
+ws2812.pio
+    Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+    SPDX-License-Identifier: BSD-3-Clause
+    Taken from pico-examples. The original copyright header is kept in the file.
