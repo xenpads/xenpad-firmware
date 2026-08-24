@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 #define VID 0x1209
-#define PID 0x4001
+#define PID 0xFEE1
 #define USAGE_PAGE 0xFF00
 #define RPT 64
 #define LISTEN_SECONDS 75.0

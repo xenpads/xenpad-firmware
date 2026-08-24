@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     if (argc < 2) { printf("expects command bytes in hex\n"); return 2; }
 
     IOHIDManagerRef mgr = IOHIDManagerCreate(kCFAllocatorDefault, kIOHIDOptionsTypeNone);
-    int vid = 0x1209, pid = 0x4001, page = 0xFF00;
+    int vid = 0x1209, pid = 0xFEE1, page = 0xFF00;
     CFMutableDictionaryRef m = CFDictionaryCreateMutable(kCFAllocatorDefault, 3,
         &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     CFDictionarySetValue(m, CFSTR(kIOHIDVendorIDKey), CFNumberCreate(NULL, kCFNumberIntType, &vid));

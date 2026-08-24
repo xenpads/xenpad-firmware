@@ -5,7 +5,7 @@
 #include "usb_descriptors.h"
 
 #define USB_VID 0x1209
-#define USB_PID 0x4001
+#define USB_PID 0xFEE1
 
 tusb_desc_device_t const desc_device = {
     .bLength = sizeof(tusb_desc_device_t),

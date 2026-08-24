@@ -10,7 +10,7 @@
 #define XENPAD_REPORT_BYTES 64
 
 #define XENPAD_FW_MAJOR 0
-#define XENPAD_FW_MINOR 10
+#define XENPAD_FW_MINOR 11
 
 /* ---------- device -> host ---------- */
 

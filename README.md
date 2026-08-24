@@ -12,6 +12,30 @@ firmware works without it — see below.
 
 ---
 
+## Get it on the board
+
+Nothing to install, nothing to build. Every release carries a ready `.uf2`:
+
+**[Download the latest image](https://github.com/xenpads/xenpad-firmware/releases/latest/download/xenpad_one.uf2)**
+
+1. Hold **BOOT** on the board and plug in USB.
+2. A disk named `RPI-RP2` appears.
+3. Drop `xenpad_one.uf2` onto it.
+
+The board reboots on its own and comes back as XENPAD. Identical on macOS,
+Windows and Linux: the bootloader presents itself as a USB drive, so no driver
+and no tool is involved.
+
+Out of the box a click sends **F13**, a double click **F16**, a hold **F17** —
+picked because F14 and F15 are unusable on macOS, see the notes at the end. The
+keys are stored on the device, so they work on a computer with nothing installed.
+
+Images are built by CI from the tagged commit, so what you flash corresponds to
+the source you can read here. Building it yourself is only needed if you are
+changing the firmware.
+
+---
+
 ## Two USB interfaces, and why
 
 ```
@@ -80,6 +104,9 @@ Two wires, no resistors — the pull-up is internal, a press reads as logic zero
 
 ## Building
 
+Only needed if you are changing the firmware — for flashing it, see
+[Get it on the board](#get-it-on-the-board).
+
 ```bash
 brew install cmake picotool
 brew install --cask gcc-arm-embedded
@@ -88,6 +115,9 @@ export PICO_SDK_PATH=$HOME/pico/pico-sdk
 mkdir -p build && cd build
 cmake -DPICO_BOARD=waveshare_rp2040_zero .. && make -j8
 ```
+
+CI pins the SDK to **2.3.0** — the version this firmware was verified with on
+hardware. An image built against a different SDK is a different image.
 
 ## Flashing without the BOOT button
 
@@ -162,9 +192,16 @@ write is verified by reading it back.
 
 ## USB identifiers
 
+`0x1209:0xFEE1`
+
 VID `0x1209` belongs to [pid.codes](https://pid.codes), the free sub-licence for
-open source projects. PID `0x4001` is a placeholder and must be replaced with an
-allocated one before any device is sold.
+open source projects. PID `0xFEE1` is claimed for XENPAD One by
+[pull request #1266](https://github.com/pidcodes/pidcodes.github.com/pull/1266)
+and is not in use by anything else.
+
+Firmware before 0.11 reported `0x4001`, an unclaimed number used while the
+application was being prepared. If you flashed one of those builds, reflash — the
+current image is the one host software looks for.
 
 ## Licence
 
