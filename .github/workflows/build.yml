@@ -14,7 +14,6 @@ name: build
 on:
   push:
     branches: [master, main]
-    tags: ['v*']
   pull_request:
 
 jobs:
@@ -80,9 +79,43 @@ jobs:
           path: build/xenpad_one.uf2
           if-no-files-found: error
 
+      # The version the device reports over USB is the version that gets
+      # released. Tagging by hand meant keeping two things in step, and nothing
+      # complained when they drifted — you could publish v0.12 containing
+      # firmware that answers 0.11, which is a miserable thing to debug from a
+      # user's report.
+      - name: Read version from protocol.h
+        id: ver
+        run: |
+          major=$(grep -oP '#define XENPAD_FW_MAJOR \K\d+' src/protocol.h)
+          minor=$(grep -oP '#define XENPAD_FW_MINOR \K\d+' src/protocol.h)
+          echo "tag=v$major.$minor" >> "$GITHUB_OUTPUT"
+
+      # A release already carrying this version is left alone: pushes that do
+      # not touch the version constant are documentation, refactoring or CI
+      # work, and should not silently replace what people have downloaded.
+      - name: Has this version been released?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::${{ steps.ver.outputs.tag }} is already released, nothing to publish"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The tag is created here rather than pushed separately, because a tag
+      # pushed by a workflow using GITHUB_TOKEN does not trigger workflows —
+      # GitHub's guard against a run triggering itself. Waiting for a tag build
+      # that can never start is a good way to lose an afternoon.
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: >
+          github.event_name == 'push' &&
+          steps.check.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
           files: build/xenpad_one.uf2
           generate_release_notes: true

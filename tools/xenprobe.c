@@ -36,6 +36,13 @@ static void on_report(void *ctx, IOReturn res, void *sender, IOHIDReportType typ
         printf("      hw_rev      = 0x%02X\n", report[21]);
         printf("      unit_number = %u\n", report[22] | (report[23] << 8));
         printf("      edition     = %u\n", report[24] | (report[25] << 8));
+        if (report[1] > 0 || report[2] >= 12) {   /* keymap added in 0.12 */
+            static const char *g[] = {"single", "double", "hold  "};
+            for (int i = 0; i < 3; i++)
+                printf("      key %s  = mod 0x%02X  code 0x%02X\n",
+                       g[i], report[26 + i * 2], report[27 + i * 2]);
+            printf("      uncommitted = %s\n", report[32] ? "yes" : "no");
+        }
     } else if (report[0] == 0x01) {
         printf("    RPT_EVENT: gesture=%u button=%u\n", report[1], report[2]);
     }

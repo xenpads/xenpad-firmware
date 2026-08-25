@@ -10,7 +10,7 @@
 #define XENPAD_REPORT_BYTES 64
 
 #define XENPAD_FW_MAJOR 0
-#define XENPAD_FW_MINOR 11
+#define XENPAD_FW_MINOR 12
 
 /* ---------- device -> host ---------- */
 
@@ -36,10 +36,30 @@ enum {
     INF_PRODUCT_ID   = 20,
     INF_HW_REV       = 21,
     INF_UNIT_NUMBER  = 22,  /* uint16 LE, 22..23 */
-    INF_EDITION_SIZE = 24   /* uint16 LE, 24..25 */
+    INF_EDITION_SIZE = 24,  /* uint16 LE, 24..25 */
+
+    /* The active fallback keymap, three {modifiers, keycode} pairs in gesture
+     * order: single, double, hold. Added in 0.12.
+     *
+     * Without it the host cannot tell what is on the device, so it had to write
+     * the keymap on every start to be sure — an erase cycle per launch on a
+     * program that starts with the computer. It also had no way to show what is
+     * actually assigned, only what it believed it had assigned.
+     *
+     * Older hosts read up to byte 25 and ignore the rest, so this is additive:
+     * no version negotiation needed. */
+    INF_KEYMAP       = 26,  /* 6 bytes, 26..31 */
+
+    /* Non-zero when the keymap in RAM has not been written to flash. What the
+     * bytes above report is what takes effect now; this says whether it would
+     * survive a power cycle. Without it a host that set the keymap and then
+     * died before committing would, on restart, see its own values reported
+     * back and conclude there was nothing to do. */
+    INF_KEYMAP_DIRTY = 32
 };
 
 #define XENPAD_SERIAL_CHARS 16
+#define XENPAD_KEYMAP_BYTES 6
 
 /* ---------- gestures ---------- */
 

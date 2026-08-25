@@ -38,6 +38,11 @@ static settings_t settings;
  * milliseconds, which must never happen inside a USB callback. */
 static bool commit_pending;
 
+/* RAM differs from flash. Reported in RPT_INFO so the host can tell an
+ * uncommitted keymap from a stored one — the two look identical otherwise, and
+ * only the stored one survives unplugging. */
+static bool keymap_dirty;
+
 /* synthetic tap on the keyboard interface */
 static bool     key_down;
 static uint32_t key_release_at;
@@ -108,6 +113,12 @@ static void send_info(void) {
     r[INF_UNIT_NUMBER + 1]  = (uint8_t)(UNIT_NUMBER  >> 8);
     r[INF_EDITION_SIZE + 0] = (uint8_t)(EDITION_SIZE     );
     r[INF_EDITION_SIZE + 1] = (uint8_t)(EDITION_SIZE >> 8);
+
+    for (int i = 0; i < 3; i++) {
+        r[INF_KEYMAP + i * 2 + 0] = settings.fallback[i].modifiers;
+        r[INF_KEYMAP + i * 2 + 1] = settings.fallback[i].keycode;
+    }
+    r[INF_KEYMAP_DIRTY] = keymap_dirty ? 1 : 0;
 
     vendor_send(r);
 }
@@ -197,7 +208,10 @@ int main(void) {
                 commit_pending = false;
                 uint8_t blob[SETTINGS_BLOB_BYTES];
                 settings_pack(&settings, blob);
-                flash_store_write(blob, sizeof(blob));
+                /* Cleared only on a verified write: flash_store_write reads the
+                 * sector back. Reporting "stored" for a write that silently
+                 * failed would be worse than reporting nothing. */
+                if (flash_store_write(blob, sizeof(blob))) keymap_dirty = false;
             }
 
             if (bootsel_pending && (int32_t)(t - bootsel_at) >= 0) {
@@ -270,8 +284,11 @@ void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id,
                 buffer[FB_GESTURE] >= GESTURE_SINGLE &&
                 buffer[FB_GESTURE] <= GESTURE_HOLD) {
                 keymap_entry_t *k = &settings.fallback[buffer[FB_GESTURE] - GESTURE_SINGLE];
-                k->modifiers = buffer[FB_MODIFIERS];
-                k->keycode   = buffer[FB_KEYCODE];
+                if (k->modifiers != buffer[FB_MODIFIERS] || k->keycode != buffer[FB_KEYCODE]) {
+                    k->modifiers = buffer[FB_MODIFIERS];
+                    k->keycode   = buffer[FB_KEYCODE];
+                    keymap_dirty = true;
+                }
             }
             break;
 

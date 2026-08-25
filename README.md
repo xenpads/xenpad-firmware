@@ -30,9 +30,14 @@ Out of the box a click sends **F13**, a double click **F16**, a hold **F17** —
 picked because F14 and F15 are unusable on macOS, see the notes at the end. The
 keys are stored on the device, so they work on a computer with nothing installed.
 
-Images are built by CI from the tagged commit, so what you flash corresponds to
-the source you can read here. Building it yourself is only needed if you are
-changing the firmware.
+Images are built by CI from the commit they are released from, so what you flash
+corresponds to the source you can read here. Building it yourself is only needed
+if you are changing the firmware.
+
+The version a release carries is the one the device reports back over USB: both
+come from the same constant in `src/protocol.h`, and the tag is derived from it
+rather than typed by hand. If the button says 0.12, it is running the image from
+the 0.12 release.
 
 ---
 
@@ -169,6 +174,17 @@ for byte.
 
 Reports are always 64 bytes, unused bytes zero. An unknown command is ignored
 silently — no reply, no reset.
+
+`RPT_INFO` reports the fallback keymap the device is running, plus a flag saying
+whether it has been written to flash. Host software needs both: the keys tell it
+what is in effect, the flag tells it whether that would survive unplugging.
+Without them a host cannot know what is on the device and has to write the
+keymap on every start to be sure, which costs a flash erase each time.
+
+The flag means "RAM has been touched since boot", not "RAM differs from flash" —
+the device does not read the sector back to compare. Setting a key and then
+setting it back still reports uncommitted. Erring towards one extra write is
+cheaper than claiming something is stored when it is not.
 
 ## Notes for anyone reading the code
 
