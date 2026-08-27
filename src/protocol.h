@@ -16,7 +16,14 @@
 
 #define RPT_EVENT   0x01
 #define RPT_INFO    0x02
-#define RPT_ENCODER 0x03   /* reserved for XenPad Dial, never sent yet */
+#define RPT_ENCODER 0x03
+
+/* RPT_ENCODER: [1] signed delta, [2] layer, [3] whether the knob is captured.
+ *
+ * A report with delta zero is sent when the capture toggles: without it the
+ * host would have to poll the system to keep a captured knob honest even while
+ * nobody is turning anything — and on a layer that never captures at all. */
+enum { ENC_DELTA = 1, ENC_LAYER = 2, ENC_CAPTURED = 3 };   /* reserved for XenPad Dial, never sent yet */
 
 /* RPT_EVENT */
 enum {
