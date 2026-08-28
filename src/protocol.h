@@ -156,8 +156,23 @@ enum { Q_ON = 1, Q_CEILING = 2 };
 #define CMD_SET_LAYER     0x30   /* [1] = индекс слоя */
 #define CMD_TILE_SET      0x31   /* см. TS_* ниже */
 #define CMD_TILE_STATE    0x32   /* как CMD_SET_STATE, плюс [9] = слот */
-#define CMD_ALERT_SHOW    0x33   /* [1]=слот [2]=приоритет [3..26]=заголовок [27..58]=текст */
+#define CMD_ALERT_SHOW    0x33   /* см. AL_* ниже */
 #define CMD_ALERT_DISMISS 0x34   /* [1] = слот, 0xFF = все */
+
+/* Поля CMD_ALERT_SHOW.
+ *
+ * AL_SLOT = 0xFF означает «весь экран»: плиточный алерт красит одну плитку,
+ * полноэкранный забирает круг целиком — для того, что нельзя пропустить.
+ * Цвета в команде нет намеренно: фон берётся из состояния индикации, которое
+ * хост уже прислал отдельной командой, и экран совпадает с кольцом.
+ * AL_OWNER — чья это плитка: её нажатие гасит алерт и запускает действие,
+ * 0xFF, если владельца нет и нажатие только гасит. */
+#define AL_SLOT   1
+#define AL_PRIO   2
+#define AL_TITLE  3    /* 24 байта, ASCII, без нуля в конце */
+#define AL_TEXT   27   /* 32 байта */
+#define AL_LAYER  59
+#define AL_OWNER  60
 #define CMD_SCREEN_MODE   0x35   /* [1] = SCREEN_* */
 #define CMD_LAYER_SET     0x36   /* см. LS_* ниже */
 #define CMD_GRID_SET      0x37   /* [1]=слой [2]=пресет сетки */
