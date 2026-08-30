@@ -1,3 +1,15 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (c) 2026 ESSOTEC
+ *
+ * This file is part of the XENPAD firmware. It is free software: you may
+ * redistribute and modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. See LICENSE.
+ *
+ * A commercial licence, free of the obligation to publish your changes, is
+ * available from ESSOTEC — see README.
+ */
+
 #include "led.h"
 #include "protocol.h"
 

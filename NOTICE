@@ -1,9 +1,37 @@
 XENPAD firmware
 Copyright (c) 2026 ESSOTEC
 
-This product includes software developed by third parties.
+This repository is not under a single licence. Every file carries an SPDX
+identifier saying which one applies to it; the summary below explains why the
+split is where it is.
 
-ws2812.pio
-    Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
-    SPDX-License-Identifier: BSD-3-Clause
-    Taken from pico-examples. The original copyright header is kept in the file.
+  GPL-3.0-or-later        src/, except src/protocol.h
+                          The firmware itself. Ship a modified build and you
+                          must publish the source of your changes.
+                          Full text: LICENSE
+
+  MIT                     src/protocol.h, tools/
+                          The wire protocol and the reference clients that
+                          speak it. Permissive on purpose: software that talks
+                          to the device must be free to carry any licence,
+                          proprietary included. Copyleft here would reach into
+                          every program that merely opens the USB interface,
+                          which is not what the GPL on the firmware is for.
+                          Full text: LICENSES/MIT.txt
+
+  BSD-3-Clause            ws2812.pio
+                          Not ours. Taken from Raspberry Pi's pico-examples;
+                          the original copyright header is kept in the file.
+                          Full text: LICENSES/BSD-3-Clause.txt
+
+Builds link against the Raspberry Pi Pico SDK and TinyUSB, which are
+BSD-3-Clause and MIT respectively. Neither is redistributed here — the build
+fetches them — and both are compatible with the GPL.
+
+Releases v0.12 and earlier were published under the MIT licence. That grant is
+not revoked: a copy obtained under it stays under it. The change takes effect
+with the next release.
+
+ESSOTEC holds the copyright in full and also offers the firmware under a
+separate commercial licence without the obligation to publish changes. See the
+Licence section of README.md.

@@ -221,7 +221,34 @@ current image is the one host software looks for.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+Not one licence but three, and the split is deliberate.
 
-One file is not ours: `ws2812.pio` comes from Raspberry Pi's pico-examples under
-BSD-3-Clause and keeps its original header. See [NOTICE](NOTICE).
+**The firmware is GPL-3.0-or-later** — everything in `src/` except the file
+below. Build on it and sell the result if you like; the licence has no quarrel
+with money. What it asks is that whoever receives your modified firmware can
+also receive its source. See [LICENSE](LICENSE).
+
+**The protocol and the tools are MIT** — `src/protocol.h` and `tools/`.
+Software that talks to the device must be free to carry any licence it wants,
+proprietary included, and copyleft on a header full of wire formats would
+reach into every program that merely opens the USB interface. Write your
+integration under whatever terms suit you. See [LICENSES/MIT.txt](LICENSES/MIT.txt).
+
+**One file is not ours** — `ws2812.pio` comes from Raspberry Pi's pico-examples
+under BSD-3-Clause and keeps its original header.
+
+[NOTICE](NOTICE) has the full map, and every file states its own terms in an
+SPDX line at the top.
+
+Releases up to v0.12 were MIT. That grant is not revoked: a copy obtained under
+it stays under it.
+
+### Commercial licence
+
+ESSOTEC holds the copyright in full, so the GPL is an offer to you rather than
+a constraint on us. If you want to ship modified XENPAD firmware in a product
+without publishing your changes, that is available under a separate commercial
+licence — write to hello@xenpads.com.
+
+Contributions carry a licence grant that keeps this possible; see
+[CONTRIBUTING.md](CONTRIBUTING.md) before sending a pull request.

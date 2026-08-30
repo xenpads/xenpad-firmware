@@ -1,3 +1,13 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 ESSOTEC
+ *
+ * Deliberately permissive, unlike the rest of the firmware. This file defines
+ * the wire protocol, and host software must be free to implement it under any
+ * licence, proprietary included. Copyleft here would reach into every program
+ * that merely talks to the device, which is not what the GPL on the firmware
+ * is meant to do.
+ */
+
 #ifndef XENPAD_PROTOCOL_H
 #define XENPAD_PROTOCOL_H
 

@@ -1,3 +1,13 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 ESSOTEC
+ *
+ * Deliberately permissive, unlike the rest of the firmware. This file defines
+ * the wire protocol, and host software must be free to implement it under any
+ * licence, proprietary included. Copyleft here would reach into every program
+ * that merely talks to the device, which is not what the GPL on the firmware
+ * is meant to do.
+ */
+
 // Listens for XenPad gestures: sets divert=1, prints RPT_EVENT, restores 0.
 // clang -framework IOKit -framework CoreFoundation -o xenlisten xenlisten.c
 #include <CoreFoundation/CoreFoundation.h>
