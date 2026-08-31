@@ -20,7 +20,7 @@
 #define XENPAD_REPORT_BYTES 64
 
 #define XENPAD_FW_MAJOR 0
-#define XENPAD_FW_MINOR 12
+#define XENPAD_FW_MINOR 13
 
 /* ---------- device -> host ---------- */
 
@@ -59,23 +59,24 @@ enum {
     INF_UNIT_NUMBER  = 22,  /* uint16 LE, 22..23 */
     INF_EDITION_SIZE = 24,  /* uint16 LE, 24..25 */
 
-    /* The active fallback keymap, three {modifiers, keycode} pairs in gesture
-     * order: single, double, hold. Added in 0.12.
+    /* The keymap as stored in flash — what the device will send after a
+     * power cycle, on a machine with no host software.
      *
-     * Without it the host cannot tell what is on the device, so it had to write
-     * the keymap on every start to be sure — an erase cycle per launch on a
-     * program that starts with the computer. It also had no way to show what is
-     * actually assigned, only what it believed it had assigned.
+     * Since 0.13 this reports the committed copy, not the working one. Until
+     * 0.12 it reported RAM, which was subtly wrong: a host that switches the
+     * runtime keymap per foreground application leaves RAM permanently
+     * different from flash, and a host reading these bytes concluded it had no
+     * idea what was stored. The cost was one sector erase on every launch of
+     * the host application, for a keymap already correct in flash.
      *
      * Older hosts read up to byte 25 and ignore the rest, so this is additive:
      * no version negotiation needed. */
     INF_KEYMAP       = 26,  /* 6 bytes, 26..31 */
 
-    /* Non-zero when the keymap in RAM has not been written to flash. What the
-     * bytes above report is what takes effect now; this says whether it would
-     * survive a power cycle. Without it a host that set the keymap and then
-     * died before committing would, on restart, see its own values reported
-     * back and conclude there was nothing to do. */
+    /* Non-zero when the working keymap in RAM differs from the stored one
+     * above. Diagnostic only: it says an unsaved change exists, not that the
+     * stored bytes are unknown. Do not read it as "cannot tell what is in
+     * flash" — that mistake is exactly what 0.13 fixes. */
     INF_KEYMAP_DIRTY = 32
 };
 

@@ -55,6 +55,13 @@ static bool commit_pending;
  * only the stored one survives unplugging. */
 static bool keymap_dirty;
 
+/* What is actually in flash. Kept separately because settings.fallback is the
+ * working copy and a host is free to rewrite it at any moment — one does, per
+ * foreground application — which leaves the working copy permanently unlike
+ * the stored one. Reporting the working copy made a host unable to tell what
+ * it had already saved, and it saved again on every launch. */
+static keymap_entry_t committed[3];
+
 /* synthetic tap on the keyboard interface */
 static bool     key_down;
 static uint32_t key_release_at;
@@ -126,9 +133,11 @@ static void send_info(void) {
     r[INF_EDITION_SIZE + 0] = (uint8_t)(EDITION_SIZE     );
     r[INF_EDITION_SIZE + 1] = (uint8_t)(EDITION_SIZE >> 8);
 
+    /* Deliberately `committed`, not `settings.fallback`: the host asks what is
+     * stored, and the working copy is not it. See INF_KEYMAP in protocol.h. */
     for (int i = 0; i < 3; i++) {
-        r[INF_KEYMAP + i * 2 + 0] = settings.fallback[i].modifiers;
-        r[INF_KEYMAP + i * 2 + 1] = settings.fallback[i].keycode;
+        r[INF_KEYMAP + i * 2 + 0] = committed[i].modifiers;
+        r[INF_KEYMAP + i * 2 + 1] = committed[i].keycode;
     }
     r[INF_KEYMAP_DIRTY] = keymap_dirty ? 1 : 0;
 
@@ -166,6 +175,9 @@ int main(void) {
         uint8_t blob[SETTINGS_BLOB_BYTES];
         flash_store_read(blob, sizeof(blob));
         if (!settings_unpack(blob, &settings)) settings_defaults(&settings);
+        /* Whatever we ended up with is what flash will yield next boot: either
+         * it came from there, or defaults were stored on the first commit. */
+        memcpy(committed, settings.fallback, sizeof(committed));
     }
 
     ws2812_init(LED_PIN);
@@ -223,7 +235,10 @@ int main(void) {
                 /* Cleared only on a verified write: flash_store_write reads the
                  * sector back. Reporting "stored" for a write that silently
                  * failed would be worse than reporting nothing. */
-                if (flash_store_write(blob, sizeof(blob))) keymap_dirty = false;
+                if (flash_store_write(blob, sizeof(blob))) {
+                    keymap_dirty = false;
+                    memcpy(committed, settings.fallback, sizeof(committed));
+                }
             }
 
             if (bootsel_pending && (int32_t)(t - bootsel_at) >= 0) {
